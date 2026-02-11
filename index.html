@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine?</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Varela+Round&display=swap');
+
+        body {
+            font-family: 'Varela Round', sans-serif;
+            background-color: #fce4ec;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        h1 {
+            color: #d81b60;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            padding: 0 20px;
+        }
+
+        .gif-container img {
+            max-width: 300px;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .buttons {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: 'Varela Round', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        #yesBtn {
+            background-color: #4CAF50;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        #noBtn {
+            background-color: #f44336;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: relative; 
+        }
+
+        /* Creator Form Styles */
+        #creator-mode {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 90%;
+            display: none; /* Hidden by default */
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .generate-btn {
+            background-color: #d81b60;
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        #share-link-container {
+            margin-top: 20px;
+            display: none;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            word-break: break-all;
+            font-size: 0.9rem;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div id="creator-mode">
+        <h2 style="color: #d81b60;">Create Your Card 💌</h2>
+        <p>Fill this out to generate a special link for your Valentine.</p>
+        
+        <label style="text-align: left; display: block; font-weight: bold; color: #555;">Their Name</label>
+        <input type="text" id="inputName" placeholder="e.g. Sarah">
+
+        <label style="text-align: left; display: block; font-weight: bold; color: #555;">Custom Message</label>
+        <input type="text" id="inputMessage" placeholder="Will you be my Valentine?">
+
+        <label style="text-align: left; display: block; font-weight: bold; color: #555;">Image URL (Optional)</label>
+        <input type="text" id="inputImage" placeholder="Paste a link to a GIF or Image">
+        <small style="color: #888; display: block; margin-bottom: 10px;">Leave empty for the default cute bear.</small>
+
+        <button class="generate-btn" onclick="generateLink()">Create Link</button>
+
+        <div id="share-link-container">
+            <p><strong>Send this link:</strong></p>
+            <a id="generatedLink" href="#" target="_blank"></a>
+        </div>
+    </div>
+
+    <div id="valentine-mode" class="hidden">
+        <div class="gif-container">
+            <img id="mainImage" src="https://media.tenor.com/K2sE9t6teZ4AAAAi/mocha-bear-hearts.gif" alt="Cute Bear">
+        </div>
+        <h1 id="mainMessage">Will you be my Valentine?</h1>
+        <div class="buttons">
+            <button id="yesBtn" onclick="acceptLove()">Yes</button>
+            <button id="noBtn" onmouseover="moveButton()" onclick="moveButton()">No</button>
+        </div>
+    </div>
+
+    <script>
+        // Default Images
+        const defaultImage = "https://media.tenor.com/K2sE9t6teZ4AAAAi/mocha-bear-hearts.gif";
+        const successImage = "https://media.tenor.com/gUiu1zyxfzYAAAAi/bear-kiss-bear-kisses.gif";
+
+        // 1. Check URL Parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const name = urlParams.get('name');
+        const message = urlParams.get('msg');
+        const customImg = urlParams.get('img');
+
+        const creatorMode = document.getElementById('creator-mode');
+        const valentineMode = document.getElementById('valentine-mode');
+
+        // 2. Logic: Show Creator or Valentine Mode
+        if (name || message) {
+            // SHOW VALENTINE CARD
+            valentineMode.classList.remove('hidden');
+            
+            if(name) {
+                document.getElementById('mainMessage').innerText = `${message || 'Will you be my Valentine'}, ${name}?`;
+            } else {
+                document.getElementById('mainMessage').innerText = message || 'Will you be my Valentine?';
+            }
+
+            if(customImg) {
+                document.getElementById('mainImage').src = customImg;
+            }
+        } else {
+            // SHOW CREATOR FORM
+            creatorMode.style.display = 'block';
+        }
+
+        // 3. Button Logic (The "No" button runs away)
+        function moveButton() {
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            
+            // Random position
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight);
+            
+            noBtn.style.position = 'absolute';
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+
+            // Make Yes button grow
+            let currentSize = parseFloat(window.getComputedStyle(yesBtn).fontSize);
+            yesBtn.style.fontSize = `${currentSize * 1.2}px`;
+        }
+
+        // 4. Success Logic
+        function acceptLove() {
+            document.getElementById('mainMessage').innerText = "YAY! I knew you'd say yes! ❤️";
+            document.getElementById('mainImage').src = successImage;
+            document.querySelector('.buttons').style.display = 'none';
+            
+            // Simple confetti effect (background color change)
+            document.body.style.backgroundColor = "#ffc1e3";
+        }
+
+        // 5. Link Generator Logic
+        function generateLink() {
+            const valName = document.getElementById('inputName').value.trim();
+            const valMsg = document.getElementById('inputMessage').value.trim() || "Will you be my Valentine?";
+            const valImg = document.getElementById('inputImage').value.trim();
+
+            const baseUrl = window.location.href.split('?')[0];
+            const params = new URLSearchParams();
+            
+            if(valName) params.append('name', valName);
+            params.append('msg', valMsg);
+            if(valImg) params.append('img', valImg);
+
+            const finalLink = `${baseUrl}?${params.toString()}`;
+            
+            const linkContainer = document.getElementById('share-link-container');
+            const linkElem = document.getElementById('generatedLink');
+            
+            linkContainer.style.display = 'block';
+            linkElem.href = finalLink;
+            linkElem.innerText = finalLink;
+        }
+    </script>
+</body>
+</html>
